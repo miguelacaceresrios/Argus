@@ -10,7 +10,7 @@ Tarjetas SVG de stats de GitHub, modulares y sin dependencias (Node ≥ 18).
 | **Endpoint** | Función de 128 MB, cacheada 6 h en CDN | `/api/card?user=...` en Vercel |
 
 ```md
-![stats](https://raw.githubusercontent.com/miguelacaceresrios/argus/main/out/overview.svg)
+![perfil](https://raw.githubusercontent.com/miguelacaceresrios/stats-st/master/out/perfil.svg)
 ```
 
 ## Parámetros
