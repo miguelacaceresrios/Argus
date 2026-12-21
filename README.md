@@ -23,7 +23,7 @@ Argus lee tu perfil público de GitHub y genera una imagen SVG con tus números,
 
 **Una sola vez:**
 
-1. Crea un [token fine-grained](https://github.com/settings/personal-access-tokens/new) solo para este repo, con permiso **Contents: read & write**.
+1. Crea un [token fine-grained](https://github.com/settings/personal-access-tokens/new?name=argus-editor&contents=write) solo para este repo, con permiso **Contents: read & write**.
 2. En el README de tu perfil (`tu-usuario/tu-usuario`) pega:
    ```md
    ![perfil](https://raw.githubusercontent.com/tu-usuario/stats-st/master/out/perfil.svg)
