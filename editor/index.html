@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Argus · editor</title>
+<style>
+  :root { --bg:#0b0b0b; --panel:#121212; --line:#242424; --fg:#e4e4e4; --mut:#6e6e6e; --acc:#ff3333; }
+  * { box-sizing:border-box; margin:0 }
+  body { background:var(--bg); color:var(--fg); font:13px/1.4 "Segoe UI",Ubuntu,sans-serif; display:grid; grid-template-columns:320px 1fr; height:100vh }
+  aside { background:var(--panel); border-right:1px solid var(--line); overflow:auto; padding:18px }
+  main { display:grid; grid-template-rows:1fr auto; min-width:0 }
+  h1 { font-size:11px; letter-spacing:3px; color:var(--mut); font-weight:400; margin-bottom:16px }
+  fieldset { border:0; border-top:1px solid var(--line); padding:12px 0 }
+  legend { font-size:10px; letter-spacing:2px; color:var(--mut); padding-right:8px; text-transform:uppercase }
+  label { display:grid; grid-template-columns:90px 1fr; align-items:center; gap:8px; margin:6px 0 }
+  input, select, button { background:#0b0b0b; color:var(--fg); border:1px solid var(--line); border-radius:0; padding:6px 8px; font:inherit; width:100% }
+  input:focus, select:focus { outline:1px solid var(--acc) }
+  input[type=color] { padding:0; height:28px }
+  input[type=checkbox] { width:auto }
+  button { cursor:pointer } button:hover { border-color:var(--acc) }
+  .row { display:flex; gap:6px; align-items:center; margin:4px 0 }
+  .row span { flex:1 } .row button { width:28px; padding:4px }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:4px 12px }
+  .grid2 label { display:flex; grid-template-columns:none }
+  #stage { overflow:auto; display:grid; place-items:center; padding:32px;
+           background:repeating-conic-gradient(#141414 0 25%, #0e0e0e 0 50%) 0 0/20px 20px }
+  #out { border-top:1px solid var(--line); background:var(--panel); padding:12px 18px; display:grid; gap:8px }
+  #out div { display:grid; grid-template-columns:70px 1fr 90px; gap:8px; align-items:center }
+  code { background:#0b0b0b; border:1px solid var(--line); padding:6px 8px; white-space:nowrap; overflow:auto; font:12px ui-monospace,Consolas,monospace }
+  #status { color:var(--mut); font-size:12px; min-height:16px }
+</style>
+</head>
+<body>
+<aside>
+  <h1>ARGUS / EDITOR</h1>
+
+  <fieldset><legend>Datos</legend>
+    <label>Usuario <input id="user" value="miguelacaceresrios"></label>
+    <button id="load">Cargar desde GitHub</button>
+    <p id="status"></p>
+  </fieldset>
+
+  <fieldset><legend>Plantillas</legend>
+    <label>Base <select id="tpl"></select></label>
+    <div class="row"><button id="tplApply">Aplicar</button><button id="tplSave" style="width:auto;flex:1">Guardar actual</button><button id="tplDel" style="width:auto;flex:1">Borrar</button></div>
+  </fieldset>
+
+  <fieldset><legend>Layout</legend>
+    <label>Tipo <select id="layout"><option>banner</option><option>card</option></select></label>
+    <label>Ancho <input id="width" type="number" placeholder="auto"></label>
+    <label>Alto <input id="height" type="number" placeholder="auto"></label>
+    <label>Títulos <input id="labels" type="checkbox"></label>
+  </fieldset>
+
+  <fieldset><legend>Módulos (orden)</legend><div id="mods"></div></fieldset>
+
+  <fieldset><legend>Header</legend>
+    <label>Título <input id="title" placeholder="nombre de GitHub"></label>
+    <label>Subtítulo <input id="subtitle" placeholder="bio de GitHub"></label>
+  </fieldset>
+
+  <fieldset><legend>Números</legend><div class="grid2" id="stats"></div></fieldset>
+
+  <fieldset><legend>Lenguajes</legend>
+    <label>Top <input id="top" type="number" min="1" max="12" value="5"></label>
+    <label>Peso <select id="weight"><option>count</option><option>size</option></select></label>
+    <label>Excluir <input id="exclude" placeholder="HTML,CSS"></label>
+    <label>Forks <input id="forks" type="checkbox"></label>
+  </fieldset>
+
+  <fieldset><legend>Tema</legend>
+    <label>Base <select id="theme"></select></label>
+    <div id="colors"></div>
+  </fieldset>
+</aside>
+
+<main>
+  <section id="stage"></section>
+  <section id="out">
+    <div><span>URL</span><code id="url"></code><button data-copy="url">Copiar</button></div>
+    <div><span>Plantilla</span><code id="tplOut"></code><button data-copy="tplOut">Copiar</button></div>
+    <div><span>Config</span><code id="json"></code><button data-copy="json">Copiar</button></div>
+  </section>
+</main>
+
+<script type="module" src="./editor.js"></script>
+</body>
+</html>

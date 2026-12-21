@@ -1,0 +1,13 @@
+{
+  "isometrical": {
+    "layout": "banner",
+    "modules": "header,stats,bars",
+    "title": "Isometrical",
+    "subtitle": "Game Company · Digital Solutions",
+    "stats": "repos,stars,langs",
+    "theme": "steel",
+    "labels": "0",
+    "width": "1000"
+  },
+  "rojo": { "accent": "ff3333", "bg": "0b0b0b" }
+}

@@ -1,0 +1,8 @@
+{
+  "user": "miguelacaceresrios",
+  "outputs": [
+    { "file": "out/banner.svg", "layout": "banner", "modules": "header,stats,bars,radar", "stats": "repos,stars,langs,years", "top": "5", "labels": "0" },
+    { "file": "out/overview.svg", "modules": "stats,radar", "theme": "dark" },
+    { "file": "out/langs.svg", "modules": "bars", "weight": "size", "top": "8", "exclude": "HTML,CSS" }
+  ]
+}
