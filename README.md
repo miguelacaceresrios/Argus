@@ -4,7 +4,7 @@
 
 **Tarjetas SVG para tu perfil de GitHub: modulares, sin dependencias y armadas a tu gusto.**
 
-![perfil](https://raw.githubusercontent.com/miguelacaceresrios/Argus/master/out/perfil.svg)
+![perfil](https://argus-mauve-nu.vercel.app/api/card?user=miguelacaceresrios&template=perfil)
 
 </div>
 
