@@ -18,9 +18,16 @@ Tarjetas SVG de stats de GitHub, modulares y sin dependencias (Node ≥ 18).
 | Param | Valores | Default |
 |---|---|---|
 | `user` | usuario de GitHub | requerido |
-| `layout` | `card` (vertical) · `banner` (horizontal) | `card` |
+| `layout` | `card` (vertical) · `banner` (en fila) · `grid` (rejilla) | `card` |
+| `cols` | columnas del `grid` (1–4); el `header` ocupa la fila entera | `2` |
 | `width` / `height` | px (300–1600 / 60–600) | 420 card · 1000 banner |
-| `modules` | `header`, `stats`, `bars`, `radar` (en orden) | `stats,radar` |
+| `modules` | `header`, `stats`, `bars`, `stack`, `donut`, `chips`, `radar`, `repos`, `timeline`, `mentions` (en orden) | `stats,radar` |
+| `hide` | `name,bio,rule,pct,border,auto` (`auto` = menciones sacadas del perfil) | — |
+| `avatar` | `1` muestra el avatar en el header | no |
+| `palette` | `accent` · `github` (colores oficiales de cada lenguaje) | `accent` |
+| `radius` | esquinas redondeadas, 0–30 | `0` |
+| `nrepos` | repos en `repos`, 1–10 | `4` |
+| `mentions` | textos extra: `@org,Godot,Open source` | — |
 | `title` / `subtitle` | texto del header | nombre y bio de GitHub |
 | `stats` | `repos,stars,forks,followers,following,gists,langs,years` | los 4 primeros |
 | `labels` | `0` oculta los títulos de sección | visibles |
@@ -40,7 +47,7 @@ Una plantilla es un preset de parámetros. Prioridad: defaults < plantilla < par
 /api/card?user=miguelacaceresrios&template=banner-full,paper&title=Otro
 ```
 
-- **De fábrica** (`lib/templates.js`): `banner-full`, `banner-slim`, `banner-langs`, `card-classic`, `card-langs`, `mono`, `paper`.
+- **De fábrica** (`lib/templates.js`): `banner-full`, `banner-slim`, `banner-langs`, `card-classic`, `card-langs`, `profile-full`, `langs-only`, `langs-donut`, `langs-chips`, `stats-only`, `repos-top`, `mono`, `paper`.
 - **Tuyas** (`templates.json`): mismo formato, las usan el endpoint, el Action y el editor.
 - Se pueden encadenar con coma; las de la derecha pisan a las de la izquierda.
 - En `stats.config.json`: `{ "file": "out/x.svg", "template": "isometrical" }`.

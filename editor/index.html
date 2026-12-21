@@ -7,7 +7,7 @@
 <style>
   :root { --bg:#0b0b0b; --panel:#121212; --line:#242424; --fg:#e4e4e4; --mut:#6e6e6e; --acc:#ff3333; }
   * { box-sizing:border-box; margin:0 }
-  body { background:var(--bg); color:var(--fg); font:13px/1.4 "Segoe UI",Ubuntu,sans-serif; display:grid; grid-template-columns:320px 1fr; height:100vh }
+  body { background:var(--bg); color:var(--fg); font:13px/1.4 "Segoe UI",Ubuntu,sans-serif; display:grid; grid-template-columns:340px 1fr; height:100vh }
   aside { background:var(--panel); border-right:1px solid var(--line); overflow:auto; padding:18px }
   main { display:grid; grid-template-rows:1fr auto; min-width:0 }
   h1 { font-size:11px; letter-spacing:3px; color:var(--mut); font-weight:400; margin-bottom:16px }
@@ -17,14 +17,21 @@
   input, select, button { background:#0b0b0b; color:var(--fg); border:1px solid var(--line); border-radius:0; padding:6px 8px; font:inherit; width:100% }
   input:focus, select:focus { outline:1px solid var(--acc) }
   input[type=color] { padding:0; height:28px }
-  input[type=checkbox] { width:auto }
+  input[type=checkbox] { width:auto; accent-color:var(--acc) }
   button { cursor:pointer } button:hover { border-color:var(--acc) }
-  .row { display:flex; gap:6px; align-items:center; margin:4px 0 }
-  .row span { flex:1 } .row button { width:28px; padding:4px }
+  .hint { color:var(--mut); font-size:11px; margin:4px 0 8px }
+  .presets { display:grid; grid-template-columns:1fr 1fr; gap:6px }
+  .row { display:flex; gap:6px; align-items:center; margin:4px 0; padding:4px 6px; border:1px solid transparent }
+  .row.on { border-color:var(--line); background:#0e0e0e }
+  .row:not(.on) span { opacity:.45 }
+  .row span { flex:1; display:grid } .row small { color:var(--mut); font-size:11px }
+  .row button { width:26px; padding:3px }
   .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:4px 12px }
   .grid2 label { display:flex; grid-template-columns:none }
+  .tabs { display:flex; gap:4px; margin-bottom:6px } .tabs button.sel { border-color:var(--acc); color:var(--acc) }
   #stage { overflow:auto; display:grid; place-items:center; padding:32px;
            background:repeating-conic-gradient(#141414 0 25%, #0e0e0e 0 50%) 0 0/20px 20px }
+  #stage.light { background:repeating-conic-gradient(#f2f2f2 0 25%, #e8e8e8 0 50%) 0 0/20px 20px }
   #out { border-top:1px solid var(--line); background:var(--panel); padding:12px 18px; display:grid; gap:8px }
   #out div { display:grid; grid-template-columns:70px 1fr 90px; gap:8px; align-items:center }
   code { background:#0b0b0b; border:1px solid var(--line); padding:6px 8px; white-space:nowrap; overflow:auto; font:12px ui-monospace,Consolas,monospace }
@@ -35,25 +42,34 @@
 <aside>
   <h1>ARGUS / EDITOR</h1>
 
-  <fieldset><legend>Datos</legend>
+  <fieldset><legend>Perfil</legend>
     <label>Usuario <input id="user" value="miguelacaceresrios"></label>
     <button id="load">Cargar desde GitHub</button>
     <p id="status"></p>
   </fieldset>
 
-  <fieldset><legend>Plantillas</legend>
-    <label>Base <select id="tpl"></select></label>
-    <div class="row"><button id="tplApply">Aplicar</button><button id="tplSave" style="width:auto;flex:1">Guardar actual</button><button id="tplDel" style="width:auto;flex:1">Borrar</button></div>
+  <fieldset><legend>Empezar rápido</legend>
+    <p class="hint">Mantienen tu tema y colores.</p>
+    <div class="presets" id="presets"></div>
   </fieldset>
 
-  <fieldset><legend>Layout</legend>
-    <label>Tipo <select id="layout"><option>banner</option><option>card</option></select></label>
+  <fieldset><legend>Secciones</legend>
+    <p class="hint">Marca lo que quieres ver. <b>◎</b> deja solo esa sección.</p>
+    <div id="mods"></div>
+  </fieldset>
+
+  <fieldset><legend>Mostrar</legend>
+    <div class="grid2" id="show"></div>
+  </fieldset>
+
+  <fieldset><legend>Acomodo</legend>
+    <div class="tabs" id="layoutTabs"></div>
+    <input id="layout" type="hidden" value="card">
+    <label id="colsRow">Columnas <input id="cols" type="number" min="1" max="4" value="2"></label>
     <label>Ancho <input id="width" type="number" placeholder="auto"></label>
-    <label>Alto <input id="height" type="number" placeholder="auto"></label>
-    <label>Títulos <input id="labels" type="checkbox"></label>
+    <label>Alto <input id="height" type="number" placeholder="auto (banner)"></label>
+    <label>Esquinas <input id="radius" type="range" min="0" max="24" value="0"></label>
   </fieldset>
-
-  <fieldset><legend>Módulos (orden)</legend><div id="mods"></div></fieldset>
 
   <fieldset><legend>Header</legend>
     <label>Título <input id="title" placeholder="nombre de GitHub"></label>
@@ -63,10 +79,16 @@
   <fieldset><legend>Números</legend><div class="grid2" id="stats"></div></fieldset>
 
   <fieldset><legend>Lenguajes</legend>
-    <label>Top <input id="top" type="number" min="1" max="12" value="5"></label>
-    <label>Peso <select id="weight"><option>count</option><option>size</option></select></label>
+    <label>Top <input id="top" type="number" min="1" max="12" value="6"></label>
+    <label>Medir por <select id="weight"><option value="count">nº de repos</option><option value="size">tamaño (KB)</option></select></label>
+    <label>Colores <select id="palette"><option value="accent">acento del tema</option><option value="github">colores de GitHub</option></select></label>
     <label>Excluir <input id="exclude" placeholder="HTML,CSS"></label>
     <label>Forks <input id="forks" type="checkbox"></label>
+  </fieldset>
+
+  <fieldset><legend>Repos y menciones</legend>
+    <label>Nº repos <input id="nrepos" type="number" min="1" max="10" value="4"></label>
+    <label>Menciones <input id="mentions" placeholder="@isometrical,Godot,Open source"></label>
   </fieldset>
 
   <fieldset><legend>Tema</legend>
@@ -78,9 +100,10 @@
 <main>
   <section id="stage"></section>
   <section id="out">
+    <div><span>Markdown</span><code id="md"></code><button data-copy="md">Copiar</button></div>
     <div><span>URL</span><code id="url"></code><button data-copy="url">Copiar</button></div>
-    <div><span>Plantilla</span><code id="tplOut"></code><button data-copy="tplOut">Copiar</button></div>
     <div><span>Config</span><code id="json"></code><button data-copy="json">Copiar</button></div>
+    <div><span>Plantilla</span><code id="tplOut"></code><button id="tplSave">Guardar</button></div>
   </section>
 </main>
 

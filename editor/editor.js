@@ -1,6 +1,5 @@
 // Editor en vivo. Usa los mismos módulos que el endpoint y el Action: lo que ves es lo que se genera.
-import { parseOptions } from '../lib/build.js';
-import { languages, totals } from '../lib/metrics.js';
+import { parseOptions, buildData, LAYOUTS } from '../lib/build.js';
 import { themes } from '../lib/themes.js';
 import { card, modules } from '../lib/svg.js';
 import { builtin } from '../lib/templates.js';
@@ -10,44 +9,81 @@ const ALL_STATS = ['repos', 'stars', 'forks', 'followers', 'following', 'gists',
 const COLOR_KEYS = ['bg', 'fg', 'muted', 'grid', 'accent'];
 const ENDPOINT = localStorage.getItem('argus:endpoint') || 'https://TU-PROYECTO.vercel.app/api/card';
 
+const MOD_INFO = {
+  header: ['Cabecera', 'avatar, nombre y bio'],
+  stats: ['Números', 'repos, estrellas, seguidores…'],
+  bars: ['Lenguajes · barras', 'una barra por lenguaje'],
+  stack: ['Lenguajes · barra única', 'estilo GitHub con leyenda'],
+  donut: ['Lenguajes · dona', 'reparto con leyenda'],
+  chips: ['Lenguajes · etiquetas', 'lo más compacto'],
+  radar: ['Lenguajes · radar', 'necesita 3 o más'],
+  repos: ['Repos destacados', 'los de más estrellas'],
+  timeline: ['Línea de tiempo', 'repos creados por año'],
+  mentions: ['Menciones', 'empresa, web, ubicación, @org'],
+};
+// [token de hide, etiqueta]; marcado = se muestra
+const SHOW = [['name', 'Nombre'], ['bio', 'Bio'], ['rule', 'Línea de acento'], ['pct', 'Porcentajes / valores'],
+  ['border', 'Borde'], ['auto', 'Menciones del perfil']];
+const PRESETS = [['profile-full', 'Perfil completo'], ['banner-full', 'Banner'], ['langs-only', 'Solo lenguajes'],
+  ['langs-donut', 'Lenguajes en dona'], ['langs-chips', 'Lenguajes en etiquetas'], ['stats-only', 'Solo números'],
+  ['repos-top', 'Repos destacados'], ['banner-slim', 'Banner fino']];
+const LAYOUT_NAMES = { card: 'Vertical', banner: 'En fila', grid: 'Rejilla' };
+
 // Datos demo para poder editar sin red; "Cargar" los reemplaza por los reales.
+const DEMO_LANGS = ['C#', 'C#', 'C#', 'JavaScript', 'JavaScript', 'Go', 'Python', 'GDScript', 'TypeScript', null];
 let profile = {
-  info: { login: 'demo', name: 'Nombre Apellido', bio: 'Backend · C# · Go', followers: 120, following: 40, public_gists: 3, created_at: '2015-01-01' },
-  repos: ['C#', 'C#', 'C#', 'JavaScript', 'JavaScript', 'Go', 'Python', 'GDScript', 'TypeScript', null]
-    .map((language, i) => ({ language, size: 200 * (i + 1), stargazers_count: i, forks_count: 1, fork: false, archived: false })),
+  info: { login: 'demo', name: 'Nombre Apellido', bio: 'Backend · C# · Go', followers: 120, following: 40, public_gists: 3,
+    created_at: '2018-01-01', company: '@isometrical', blog: 'https://ejemplo.dev', location: 'Lima, Perú' },
+  avatar: 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56"><rect width="56" height="56" fill="#333"/><circle cx="28" cy="22" r="10" fill="#777"/><rect x="12" y="36" width="32" height="20" rx="10" fill="#777"/></svg>'),
+  repos: DEMO_LANGS.map((language, i) => ({
+    name: `proyecto-${i + 1}`, description: i % 2 ? 'Descripción corta del repo' : '', language, size: 200 * (i + 1),
+    stargazers_count: (10 - i) * 3, forks_count: 1, fork: false, archived: false, created_at: `${2018 + (i % 8)}-05-01`, pushed_at: '2026-01-01',
+  })),
 };
 
-// ---- estado de módulos (orden + activos) ----
-let mods = [
-  { name: 'header', on: true }, { name: 'stats', on: true },
-  { name: 'bars', on: true }, { name: 'radar', on: false },
-];
+// ---- secciones (orden + activas) ----
+let mods = Object.keys(modules).map(name => ({ name, on: ['header', 'stats', 'bars'].includes(name) }));
 
 function drawMods() {
-  $('mods').innerHTML = mods.map((m, i) => `
-    <div class="row">
+  $('mods').innerHTML = mods.map((m, i) => {
+    const [label, hint] = MOD_INFO[m.name] || [m.name, ''];
+    return `<div class="row ${m.on ? 'on' : ''}">
       <input type="checkbox" data-i="${i}" ${m.on ? 'checked' : ''}>
-      <span>${m.name}</span>
+      <span>${label}<small>${hint}</small></span>
+      <button data-solo="${i}" title="Solo esta">◎</button>
       <button data-up="${i}" title="Subir">↑</button>
       <button data-down="${i}" title="Bajar">↓</button>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 }
 
 $('mods').addEventListener('click', e => {
-  const up = e.target.dataset.up, down = e.target.dataset.down;
-  const i = Number(up ?? down);
-  if (up === undefined && down === undefined) return;
-  const j = up !== undefined ? i - 1 : i + 1;
-  if (j < 0 || j >= mods.length) return;
-  [mods[i], mods[j]] = [mods[j], mods[i]];
+  const d = e.target.dataset;
+  if (d.solo !== undefined) { mods.forEach((m, i) => (m.on = i === Number(d.solo))); }
+  else if (d.up !== undefined || d.down !== undefined) {
+    const i = Number(d.up ?? d.down), j = d.up !== undefined ? i - 1 : i + 1;
+    if (j < 0 || j >= mods.length) return;
+    [mods[i], mods[j]] = [mods[j], mods[i]];
+  } else return;
   drawMods(); update();
 });
-$('mods').addEventListener('change', e => { mods[e.target.dataset.i].on = e.target.checked; update(); });
+$('mods').addEventListener('change', e => { mods[e.target.dataset.i].on = e.target.checked; drawMods(); update(); });
 
-// ---- números y colores ----
+// ---- acomodo ----
+function drawLayout() {
+  $('layoutTabs').innerHTML = LAYOUTS.map(l =>
+    `<button data-l="${l}" class="${$('layout').value === l ? 'sel' : ''}">${LAYOUT_NAMES[l]}</button>`).join('');
+  $('colsRow').style.display = $('layout').value === 'grid' ? '' : 'none';
+}
+$('layoutTabs').addEventListener('click', e => {
+  if (!e.target.dataset.l) return;
+  $('layout').value = e.target.dataset.l; drawLayout(); update();
+});
+
+// ---- mostrar, números y colores ----
+$('show').innerHTML = SHOW.map(([k, l]) => `<label><input type="checkbox" data-show="${k}" checked> ${l}</label>`).join('');
 $('stats').innerHTML = ALL_STATS.map((k, i) =>
   `<label><input type="checkbox" value="${k}" ${i < 4 ? 'checked' : ''}> ${k}</label>`).join('');
-
 $('theme').innerHTML = Object.keys(themes).map(n => `<option>${n}</option>`).join('');
 
 function drawColors() {
@@ -58,15 +94,22 @@ function drawColors() {
 $('theme').addEventListener('change', () => { drawColors(); update(); });
 
 // ---- formulario -> query (solo lo que difiere del default, para URLs cortas) ----
+const TEXT = ['width', 'height', 'title', 'subtitle', 'exclude', 'mentions'];
 function collect() {
   const q = { user: $('user').value.trim() };
   q.layout = $('layout').value;
   q.modules = mods.filter(m => m.on).map(m => m.name).join(',');
-  for (const k of ['width', 'height', 'title', 'subtitle', 'exclude']) if ($(k).value.trim()) q[k] = $(k).value.trim();
-  if (!$('labels').checked) q.labels = '0';
+  for (const k of TEXT) if ($(k).value.trim()) q[k] = $(k).value.trim();
+  if (q.layout === 'grid' && $('cols').value !== '2') q.cols = $('cols').value;
+  if ($('radius').value !== '0') q.radius = $('radius').value;
+  const hide = [...$('show').querySelectorAll('input:not(:checked)')].map(i => i.dataset.show).join(',');
+  if (hide) q.hide = hide;
   if ($('forks').checked) q.forks = '1';
   if ($('top').value !== '6') q.top = $('top').value;
   if ($('weight').value !== 'count') q.weight = 'size';
+  if ($('palette').value !== 'accent') q.palette = 'github';
+  if ($('nrepos').value !== '4' && q.modules.includes('repos')) q.nrepos = $('nrepos').value;
+  if (profile.avatarOn) q.avatar = '1';
   const st = [...$('stats').querySelectorAll('input:checked')].map(i => i.value).join(',');
   if (st !== 'repos,stars,forks,followers') q.stats = st;
   if ($('theme').value !== 'dark') q.theme = $('theme').value;
@@ -74,23 +117,27 @@ function collect() {
   for (const el of $('colors').querySelectorAll('input')) {
     if (el.value.toLowerCase() !== base[el.dataset.c].toLowerCase()) q[el.dataset.c] = el.value.slice(1);
   }
+  if (!$('labelsOn').checked) q.labels = '0';
   return q;
 }
 
 function update() {
   const q = collect();
   const o = parseOptions(q);
-  const data = { langs: languages(profile.repos, o), totals: totals(profile, o.stats), info: profile.info };
-  $('stage').innerHTML = card(o.modules, data, o.theme, o);
+  $('stage').innerHTML = card(o.modules, buildData(profile, o), o.theme, o);
+  $('stage').classList.toggle('light', ['light', 'paper'].includes($('theme').value));
 
-  $('url').textContent = `${ENDPOINT}?${new URLSearchParams(q)}`;
+  const url = `${ENDPOINT}?${new URLSearchParams(q)}`;
+  $('url').textContent = url;
+  $('md').textContent = `![${q.user}](${url})`;
   const { user, ...entry } = q;
-  $('json').textContent = JSON.stringify({ file: 'out/banner.svg', ...entry });
-  $('tplOut').textContent = `"${$('tpl').value || 'mi-plantilla'}": ${JSON.stringify(entry)}`;
-  localStorage.setItem('argus:state', JSON.stringify({ q, mods }));
+  $('json').textContent = JSON.stringify({ file: 'out/perfil.svg', ...entry });
+  $('tplOut').textContent = JSON.stringify(entry);
+  localStorage.setItem('argus:state', JSON.stringify({ q }));
 }
 
-// ---- cargar datos reales (API pública, 60 req/h sin token; 1 o 2 requests por carga) ----
+// ---- cargar datos reales (API pública, 60 req/h sin token) ----
+const toDataURL = blob => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(blob); });
 $('load').addEventListener('click', async () => {
   const u = encodeURIComponent($('user').value.trim());
   $('status').textContent = 'Cargando…';
@@ -100,7 +147,9 @@ $('load').addEventListener('click', async () => {
     let repos = [];
     for (let p = 1; p <= 10; p++) { const b = await get(`/users/${u}/repos?per_page=100&page=${p}`); repos.push(...b); if (b.length < 100) break; }
     const forks = $('forks').checked;
-    profile = { info, repos: repos.filter(r => (forks || !r.fork) && !r.archived) };
+    let avatar;
+    try { avatar = await toDataURL(await (await fetch(`${info.avatar_url}&s=112`)).blob()); } catch { /* sin avatar */ }
+    profile = { info, avatar, avatarOn: profile.avatarOn, repos: repos.filter(r => (forks || !r.fork) && !r.archived) };
     $('status').textContent = `${profile.repos.length} repos cargados`;
     update();
   } catch (e) { $('status').textContent = e.message; }
@@ -112,8 +161,9 @@ document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click'
   const t = b.textContent; b.textContent = 'Copiado'; setTimeout(() => (b.textContent = t), 900);
 }));
 
-// ---- form <- query (usado por plantillas y por restaurar sesión) ----
-const DEFAULTS = { user: '', layout: 'card', width: '', height: '', title: '', subtitle: '', exclude: '', top: '6', weight: 'count', theme: 'dark' };
+// ---- form <- query (plantillas y restaurar sesión) ----
+const DEFAULTS = { user: '', layout: 'card', cols: '2', width: '', height: '', radius: '0', title: '', subtitle: '', exclude: '',
+  mentions: '', top: '6', weight: 'count', palette: 'accent', nrepos: '4', theme: 'dark' };
 
 function setForm(q, keepUser = true) {
   const v = { ...DEFAULTS, ...q };
@@ -121,8 +171,12 @@ function setForm(q, keepUser = true) {
     if (k === 'user' && keepUser) continue;
     $(k).value = v[k];
   }
-  $('labels').checked = v.labels !== '0' && v.labels !== 'false';
+  $('labelsOn').checked = v.labels !== '0' && v.labels !== 'false';
   $('forks').checked = v.forks === '1';
+  profile.avatarOn = v.avatar === '1';
+  $('avatarOn').checked = profile.avatarOn;
+  const hide = (v.hide || '').split(',');
+  $('show').querySelectorAll('input[data-show]').forEach(i => (i.checked = !hide.includes(i.dataset.show)));
   const st = (v.stats || 'repos,stars,forks,followers').split(',');
   $('stats').querySelectorAll('input').forEach(i => (i.checked = st.includes(i.value)));
   const on = (v.modules || 'stats,radar').split(',').filter(n => modules[n]);
@@ -130,58 +184,63 @@ function setForm(q, keepUser = true) {
           ...Object.keys(modules).filter(n => !on.includes(n)).map(name => ({ name, on: false }))];
   drawColors();
   for (const el of $('colors').querySelectorAll('input')) if (v[el.dataset.c]) el.value = `#${v[el.dataset.c]}`;
-  drawMods();
+  drawMods(); drawLayout();
 }
 
-function restore() {
-  try {
-    const s = JSON.parse(localStorage.getItem('argus:state'));
-    if (s?.q) { setForm(s.q, false); }
-  } catch { /* estado corrupto: se ignora */ }
-}
+// Casillas extra del bloque "Mostrar": títulos de sección y avatar (no son tokens de hide).
+$('show').insertAdjacentHTML('beforeend',
+  `<label><input type="checkbox" id="labelsOn" checked> Títulos de sección</label>` +
+  `<label><input type="checkbox" id="avatarOn"> Avatar</label>`);
+$('avatarOn').addEventListener('change', e => { profile.avatarOn = e.target.checked; });
 
-// ---- plantillas: de fábrica + templates.json + guardadas en el navegador ----
+// ---- plantillas: atajos + templates.json + guardadas en el navegador ----
 let fileTpl = {};
 const localTpl = () => JSON.parse(localStorage.getItem('argus:templates') || '{}');
+const allTemplates = () => ({ ...builtin, ...fileTpl, ...localTpl() });
 
-function allTemplates() {
-  return { ...builtin, ...fileTpl, ...localTpl() };
+function drawPresets() {
+  const own = [...Object.keys(fileTpl), ...Object.keys(localTpl())].map(n => [n, n, n in localTpl()]);
+  $('presets').innerHTML = [...PRESETS, ...own].map(([id, label, del]) =>
+    `<button data-tpl="${id}" title="${id}">${label}${del ? ' <span data-del="' + id + '">✕</span>' : ''}</button>`).join('');
 }
 
-function drawTpl(selected) {
-  const group = (label, obj) => Object.keys(obj).length
-    ? `<optgroup label="${label}">${Object.keys(obj).map(n => `<option>${n}</option>`).join('')}</optgroup>` : '';
-  $('tpl').innerHTML = group('De fábrica', builtin) + group('templates.json', fileTpl) + group('Navegador', localTpl());
-  if (selected) $('tpl').value = selected;
-}
-
-$('tplApply').addEventListener('click', () => {
-  // Se aplica sobre defaults, igual que el endpoint: el resultado coincide con ?template=nombre
-  setForm(allTemplates()[$('tpl').value] || {});
+$('presets').addEventListener('click', e => {
+  if (e.target.dataset.del) {
+    const t = localTpl(); delete t[e.target.dataset.del];
+    localStorage.setItem('argus:templates', JSON.stringify(t)); return drawPresets();
+  }
+  const id = e.target.closest('[data-tpl]')?.dataset.tpl;
+  if (!id) return;
+  // conserva tema y colores actuales; el resto viene de la plantilla
+  const cur = collect(), keep = {};
+  for (const k of ['theme', ...COLOR_KEYS]) if (cur[k]) keep[k] = cur[k];
+  setForm({ ...keep, ...allTemplates()[id] });
   update();
 });
 
 $('tplSave').addEventListener('click', () => {
-  const name = prompt('Nombre de la plantilla (a-z, 0-9, -):', $('tpl').value || 'mi-plantilla');
+  const name = prompt('Nombre de la plantilla (a-z, 0-9, -):', 'mi-plantilla');
   if (!name || !/^[a-z0-9-]+$/.test(name)) return;
   const { user, ...q } = collect();
   const t = localTpl(); t[name] = q;
   localStorage.setItem('argus:templates', JSON.stringify(t));
-  drawTpl(name);
-});
-
-$('tplDel').addEventListener('click', () => {
-  const t = localTpl(), n = $('tpl').value;
-  if (!(n in t)) return alert('Solo se pueden borrar las guardadas en el navegador.');
-  delete t[n]; localStorage.setItem('argus:templates', JSON.stringify(t)); drawTpl();
+  drawPresets();
 });
 
 fetch('../templates.json').then(r => (r.ok ? r.json() : {})).catch(() => ({}))
-  .then(j => { fileTpl = j; drawTpl(); });
+  .then(j => { fileTpl = j; drawPresets(); });
+
+function restore() {
+  try {
+    const s = JSON.parse(localStorage.getItem('argus:state'));
+    if (s?.q) return setForm(s.q, false);
+  } catch { /* estado corrupto: se ignora */ }
+  setForm({ modules: 'header,stats,bars' });
+}
 
 drawColors();
-drawMods();
+drawPresets();
 restore();
-drawTpl();
 document.querySelector('aside').addEventListener('input', update);
+document.querySelector('aside').addEventListener('change', update);
 update();
