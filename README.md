@@ -4,7 +4,7 @@
 
 **Tarjetas SVG para tu perfil de GitHub: modulares, sin dependencias y armadas a tu gusto.**
 
-![perfil](https://raw.githubusercontent.com/miguelacaceresrios/stats-st/master/out/perfil.svg)
+![perfil](https://raw.githubusercontent.com/miguelacaceresrios/Argus/master/out/perfil.svg)
 
 </div>
 
@@ -26,7 +26,7 @@ Argus lee tu perfil público de GitHub y genera una imagen SVG con tus números,
 1. Crea un [token fine-grained](https://github.com/settings/personal-access-tokens/new?name=argus-editor&contents=write) solo para este repo, con permiso **Contents: read & write**.
 2. En el README de tu perfil (`tu-usuario/tu-usuario`) pega:
    ```md
-   ![perfil](https://raw.githubusercontent.com/tu-usuario/stats-st/master/out/perfil.svg)
+   ![perfil](https://raw.githubusercontent.com/tu-usuario/Argus/master/out/perfil.svg)
    ```
 
 **Cada vez que quieras cambiar tu tarjeta:**
@@ -35,10 +35,10 @@ Argus lee tu perfil público de GitHub y genera una imagen SVG con tus números,
 npm run editor        # http://localhost:5173/editor/
 ```
 
-Diseña, pulsa **Publicar** y listo. El editor guarda tu diseño en [`stats.config.json`](stats.config.json), eso dispara la Action, y en ~1 minuto tu perfil muestra la tarjeta nueva. Después se refresca sola cada día.
+Diseña, pulsa **Publicar** y listo. El editor guarda tu diseño en [`argus.config.json`](argus.config.json), eso dispara la Action, y en ~1 minuto tu perfil muestra la tarjeta nueva. Después se refresca sola cada día.
 
 > El token solo se envía a `api.github.com`. Con *Recordar* queda guardado en tu navegador; sin marcarlo, se olvida al cerrar.
-> ¿Prefieres a mano? Copia la línea **Config** del editor en `stats.config.json` y haz push: la Action corre igual.
+> ¿Prefieres a mano? Copia la línea **Config** del editor en `argus.config.json` y haz push: la Action corre igual.
 
 ## Secciones
 
