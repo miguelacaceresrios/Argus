@@ -116,15 +116,19 @@ Una plantilla es un conjunto de parámetros. Prioridad: defaults < plantilla < l
 
 Las tuyas van en [`templates.json`](templates.json) (las usan la Action, el endpoint y el editor) o se guardan en el navegador desde el editor.
 
-## Endpoint opcional (Vercel)
+## Con Vercel
 
-Si prefieres URLs dinámicas en vez de la Action:
+Al desplegar el repo en Vercel tienes además:
 
-```md
-![perfil](https://TU-PROYECTO.vercel.app/api/card?user=tu-usuario&template=profile-full)
-```
+- **El editor online** en `https://tu-proyecto.vercel.app/editor/`, sin instalar nada.
+- **Un enlace fijo** para tu perfil, que nunca cambia aunque rediseñes:
+  ```md
+  ![perfil](https://tu-proyecto.vercel.app/api/card?user=tu-usuario&template=perfil)
+  ```
 
-Despliega en Vercel y define `GITHUB_TOKEN`. La respuesta se cachea 6 h en la CDN.
+**Publicar** guarda tu diseño como plantilla `perfil` en [`templates.json`](templates.json) (lo que usa Vercel) y en [`argus.config.json`](argus.config.json) (lo que usa la Action). Vercel se redespliega solo con cada push, así que el enlace muestra lo nuevo en ~1 minuto.
+
+En Vercel, define la variable de entorno **`GITHUB_TOKEN`** (Settings → Environment Variables). Basta un token fine-grained con *Public repositories (read-only)* y sin permisos extra; sin él, GitHub limita a 60 consultas por hora compartidas.
 
 ## Desarrollo
 

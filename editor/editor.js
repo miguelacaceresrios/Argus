@@ -7,7 +7,10 @@ import { builtin } from '../lib/templates.js';
 const $ = id => document.getElementById(id);
 const ALL_STATS = ['repos', 'stars', 'forks', 'followers', 'following', 'gists', 'langs', 'years'];
 const COLOR_KEYS = ['bg', 'fg', 'muted', 'grid', 'accent'];
-const ENDPOINT = localStorage.getItem('argus:endpoint') || 'https://TU-PROYECTO.vercel.app/api/card';
+// Dominio de Vercel: si el editor se abre desde Vercel se usa ese mismo; si no, el que guardes en Publicar.
+const onVercel = !/^(localhost|127\.|\[::1\])/.test(location.hostname) && location.protocol.startsWith('http');
+const vercelBase = () => ($('pubEndpoint')?.value.trim() || '').replace(/\/+$/, '').replace(/\/api\/card$/, '');
+const tplName = () => ($('pubFile')?.value.trim() || 'out/perfil.svg').replace(/^out\//, '').replace(/\.svg$/, '');
 
 const MOD_INFO = {
   header: ['Cabecera', 'avatar, nombre y bio'],
@@ -137,11 +140,14 @@ function update() {
   $('stage').innerHTML = card(o.modules, buildData(profile, o), o.theme, o);
   $('stage').classList.toggle('light', ['light', 'paper'].includes($('theme').value));
 
-  const url = `${ENDPOINT}?${new URLSearchParams(q)}`;
+  const url = `${vercelBase() || 'https://TU-PROYECTO.vercel.app'}/api/card?${new URLSearchParams(q)}`;
   $('url').textContent = url;
   // Markdown para el modo estático (el que usa la Action): apunta al SVG generado en el repo.
+  // Enlace fijo para el README del perfil: no cambia al rediseñar, solo cambia lo que muestra.
   const repo = (localStorage.getItem('argus:repo') || `${q.user}/Argus`).replace(/\/stats-st$/, '/Argus');
-  $('md').textContent = `![${q.user}](https://raw.githubusercontent.com/${repo}/master/out/perfil.svg)`;
+  $('md').textContent = vercelBase()
+    ? `![${q.user}](${vercelBase()}/api/card?user=${q.user}&template=${tplName()})`
+    : `![${q.user}](https://raw.githubusercontent.com/${repo}/master/out/${tplName()}.svg)`;
   const { user, ...entry } = q;
   $('json').textContent = JSON.stringify({ file: 'out/perfil.svg', ...entry });
   $('tplOut').textContent = JSON.stringify(entry);
@@ -264,6 +270,9 @@ const b64 = { enc: t => btoa(String.fromCharCode(...new TextEncoder().encode(t))
 // el repo se llamaba stats-st: migra lo guardado al nombre nuevo
 $('pubRepo').value = (localStorage.getItem('argus:repo') || `${$('user').value.trim()}/Argus`).replace(/\/stats-st$/, '/Argus');
 $('pubToken').value = localStorage.getItem('argus:token') || '';
+$('pubEndpoint').value = localStorage.getItem('argus:vercel') || (onVercel ? location.origin : '');
+$('pubEndpoint').addEventListener('change', () => { localStorage.setItem('argus:vercel', vercelBase()); update(); });
+update();
 $('pubRemember').checked = !!localStorage.getItem('argus:token');
 
 $('publish').addEventListener('click', async () => {
@@ -289,9 +298,18 @@ $('publish').addEventListener('click', async () => {
     if (i >= 0) cfg.outputs[i] = out; else cfg.outputs.unshift(out);
 
     say('Publicando…');
-    const w = await api('argus.config.json', { method: 'PUT', body: JSON.stringify({
-      message: `editor: actualizar ${file}`, sha: cur.sha, content: b64.enc(JSON.stringify(cfg, null, 2) + '\n') }) });
-    if (!w.ok) throw new Error(`GitHub ${w.status} al guardar: ¿el token tiene Contents: write?`);
-    say(`✓ Publicado. La Action está generando ${file}; tu perfil se actualiza en ~1 min.`);
+    const put = async (path, sha, text) => {
+      const w = await api(path, { method: 'PUT', body: JSON.stringify({ message: `editor: actualizar ${tplName()}`, sha, content: b64.enc(text) }) });
+      if (!w.ok) throw new Error(`GitHub ${w.status} al guardar ${path}: ¿el token tiene Contents: write?`);
+    };
+    // 1) templates.json → plantilla con el mismo nombre (para el enlace de Vercel ?template=perfil)
+    const tr = await api('templates.json');
+    const tcur = tr.ok ? await tr.json() : null, tpl = tcur ? JSON.parse(b64.dec(tcur.content)) : {};
+    tpl[tplName()] = entry;
+    await put('templates.json', tcur?.sha, JSON.stringify(tpl, null, 2) + '\n');
+    // 2) argus.config.json → la Action regenera el SVG estático. Se relee: el sha pudo cambiar.
+    const r2 = await (await api('argus.config.json')).json();
+    await put('argus.config.json', r2.sha, JSON.stringify(cfg, null, 2) + '\n');
+    say(`✓ Publicado. Vercel y la Action se actualizan solos en ~1 min.`);
   } catch (e) { say(e.message, true); }
 });

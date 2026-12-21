@@ -9,5 +9,18 @@
     "labels": "0",
     "width": "1000"
   },
-  "rojo": { "accent": "ff3333", "bg": "0b0b0b" }
+  "rojo": {
+    "accent": "ff3333",
+    "bg": "0b0b0b"
+  },
+  "perfil": {
+    "layout": "grid",
+    "cols": "2",
+    "width": "840",
+    "modules": "header,stats,donut,repos,timeline,mentions",
+    "avatar": "1",
+    "palette": "github",
+    "radius": "8",
+    "stats": "repos,stars,followers,years"
+  }
 }
