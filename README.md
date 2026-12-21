@@ -25,6 +25,8 @@ Tarjetas SVG de stats de GitHub, modulares y sin dependencias (Node ≥ 18).
 | `hide` | `name,bio,rule,pct,border,auto` (`auto` = menciones sacadas del perfil) | — |
 | `avatar` | `1` muestra el avatar en el header | no |
 | `palette` | `accent` · `github` (colores oficiales de cada lenguaje) | `accent` |
+| `font` | `system` · `inter` · `mono` · `serif` · `rounded` · `condensed` (fuentes del sistema de quien mira) | `system` |
+| `scale` | tamaño del texto y espacios, 0.7–1.6 (el ancho no cambia) | `1` |
 | `radius` | esquinas redondeadas, 0–30 | `0` |
 | `nrepos` | repos en `repos`, 1–10 | `4` |
 | `mentions` | textos extra: `@org,Godot,Open source` | — |

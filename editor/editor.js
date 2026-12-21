@@ -1,7 +1,7 @@
 // Editor en vivo. Usa los mismos módulos que el endpoint y el Action: lo que ves es lo que se genera.
 import { parseOptions, buildData, LAYOUTS } from '../lib/build.js';
 import { themes } from '../lib/themes.js';
-import { card, modules } from '../lib/svg.js';
+import { card, modules, FONTS } from '../lib/svg.js';
 import { builtin } from '../lib/templates.js';
 
 const $ = id => document.getElementById(id);
@@ -84,6 +84,7 @@ $('layoutTabs').addEventListener('click', e => {
 $('show').innerHTML = SHOW.map(([k, l]) => `<label><input type="checkbox" data-show="${k}" checked> ${l}</label>`).join('');
 $('stats').innerHTML = ALL_STATS.map((k, i) =>
   `<label><input type="checkbox" value="${k}" ${i < 4 ? 'checked' : ''}> ${k}</label>`).join('');
+$('font').innerHTML = Object.keys(FONTS).map(n => `<option>${n}</option>`).join('');
 $('theme').innerHTML = Object.keys(themes).map(n => `<option>${n}</option>`).join('');
 
 function drawColors() {
@@ -102,6 +103,9 @@ function collect() {
   for (const k of TEXT) if ($(k).value.trim()) q[k] = $(k).value.trim();
   if (q.layout === 'grid' && $('cols').value !== '2') q.cols = $('cols').value;
   if ($('radius').value !== '0') q.radius = $('radius').value;
+  if ($('font').value !== 'system') q.font = $('font').value;
+  if (Number($('scale').value) !== 1) q.scale = $('scale').value;
+  $('scaleTxt').textContent = `Texto al ${Math.round($('scale').value * 100)}% (el ancho no cambia)`;
   const hide = [...$('show').querySelectorAll('input:not(:checked)')].map(i => i.dataset.show).join(',');
   if (hide) q.hide = hide;
   if ($('forks').checked) q.forks = '1';
@@ -162,7 +166,7 @@ document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click'
 }));
 
 // ---- form <- query (plantillas y restaurar sesión) ----
-const DEFAULTS = { user: '', layout: 'card', cols: '2', width: '', height: '', radius: '0', title: '', subtitle: '', exclude: '',
+const DEFAULTS = { user: '', layout: 'card', cols: '2', width: '', height: '', radius: '0', font: 'system', scale: '1', title: '', subtitle: '', exclude: '',
   mentions: '', top: '6', weight: 'count', palette: 'accent', nrepos: '4', theme: 'dark' };
 
 function setForm(q, keepUser = true) {
