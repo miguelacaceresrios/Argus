@@ -139,7 +139,9 @@ function update() {
 
   const url = `${ENDPOINT}?${new URLSearchParams(q)}`;
   $('url').textContent = url;
-  $('md').textContent = `![${q.user}](${url})`;
+  // Markdown para el modo estático (el que usa la Action): apunta al SVG generado en el repo.
+  const repo = localStorage.getItem('argus:repo') || `${q.user}/stats-st`;
+  $('md').textContent = `![${q.user}](https://raw.githubusercontent.com/${repo}/master/out/perfil.svg)`;
   const { user, ...entry } = q;
   $('json').textContent = JSON.stringify({ file: 'out/perfil.svg', ...entry });
   $('tplOut').textContent = JSON.stringify(entry);

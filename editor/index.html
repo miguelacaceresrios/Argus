@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Argus · editor</title>
+<link rel="icon" type="image/svg+xml" href="../assets/brand/argus-icon.svg">
 <style>
   :root { --bg:#0b0b0b; --panel:#121212; --line:#242424; --fg:#e4e4e4; --mut:#6e6e6e; --acc:#ff3333; }
   * { box-sizing:border-box; margin:0 }
   body { background:var(--bg); color:var(--fg); font:13px/1.4 "Segoe UI",Ubuntu,sans-serif; display:grid; grid-template-columns:340px 1fr; height:100vh }
   aside { background:var(--panel); border-right:1px solid var(--line); overflow:auto; padding:18px }
   main { display:grid; grid-template-rows:1fr auto; min-width:0 }
-  h1 { font-size:11px; letter-spacing:3px; color:var(--mut); font-weight:400; margin-bottom:16px }
+  h1 img { width:28px; height:28px; border-radius:6px }
+  h1 { display:flex; align-items:center; gap:10px; font-size:11px; letter-spacing:3px; color:var(--mut); font-weight:400; margin-bottom:16px }
   fieldset { border:0; border-top:1px solid var(--line); padding:12px 0 }
   legend { font-size:10px; letter-spacing:2px; color:var(--mut); padding-right:8px; text-transform:uppercase }
   label { display:grid; grid-template-columns:90px 1fr; align-items:center; gap:8px; margin:6px 0 }
@@ -40,7 +42,7 @@
 </head>
 <body>
 <aside>
-  <h1>ARGUS / EDITOR</h1>
+  <h1><img src="../assets/brand/argus-icon.svg" alt="">ARGUS / EDITOR</h1>
 
   <fieldset><legend>Perfil</legend>
     <label>Usuario <input id="user" value="miguelacaceresrios"></label>

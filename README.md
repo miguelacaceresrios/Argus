@@ -1,6 +1,6 @@
 <div align="center">
 
-# Argus
+<img src="assets/brand/argus-banner.svg" alt="Argus" width="100%">
 
 **Tarjetas SVG para tu perfil de GitHub: modulares, sin dependencias y armadas a tu gusto.**
 
