@@ -25,7 +25,7 @@ const MOD_INFO = {
 const SHOW = [['name', 'Nombre'], ['bio', 'Bio'], ['rule', 'Línea de acento'], ['pct', 'Porcentajes / valores'],
   ['border', 'Borde'], ['auto', 'Menciones del perfil']];
 const PRESETS = [['profile-full', 'Perfil completo'], ['banner-full', 'Banner'], ['langs-only', 'Solo lenguajes'],
-  ['langs-donut', 'Lenguajes en dona'], ['langs-chips', 'Lenguajes en etiquetas'], ['stats-only', 'Solo números'],
+  ['langs-donut', 'Lenguajes en dona'], ['langs-chips', 'Lenguajes en etiquetas'], ['rainbow', 'Arcoíris 🌈'], ['aurora', 'Aurora ✦'], ['stats-only', 'Solo números'],
   ['repos-top', 'Repos destacados'], ['banner-slim', 'Banner fino']];
 const LAYOUT_NAMES = { card: 'Vertical', banner: 'En fila', grid: 'Rejilla' };
 
@@ -90,8 +90,12 @@ $('theme').innerHTML = Object.keys(themes).map(n => `<option>${n}</option>`).joi
 function drawColors() {
   const t = themes[$('theme').value];
   $('colors').innerHTML = COLOR_KEYS.map(k =>
-    `<label>${k} <input type="color" data-c="${k}" value="${t[k]}"></label>`).join('');
+    t[k].startsWith('#')
+      ? `<label>${k} <input type="color" data-c="${k}" value="${t[k]}"></label>`
+      // color degradado del tema: el input muestra blanco y solo cuenta si lo tocas
+      : `<label>${k} <input type="color" data-c="${k}" data-grad value="#ffffff" title="degradado del tema"></label>`).join('');
 }
+$('colors').addEventListener('input', e => { e.target.dataset.touched = '1'; });
 $('theme').addEventListener('change', () => { drawColors(); update(); });
 
 // ---- formulario -> query (solo lo que difiere del default, para URLs cortas) ----
@@ -104,6 +108,7 @@ function collect() {
   if (q.layout === 'grid' && $('cols').value !== '2') q.cols = $('cols').value;
   if ($('radius').value !== '0') q.radius = $('radius').value;
   if ($('font').value !== 'system') q.font = $('font').value;
+  if ($('align').value !== 'left') q.align = 'center';
   if (Number($('scale').value) !== 1) q.scale = $('scale').value;
   $('scaleTxt').textContent = `Texto al ${Math.round($('scale').value * 100)}% (el ancho no cambia)`;
   const hide = [...$('show').querySelectorAll('input:not(:checked)')].map(i => i.dataset.show).join(',');
@@ -111,7 +116,7 @@ function collect() {
   if ($('forks').checked) q.forks = '1';
   if ($('top').value !== '6') q.top = $('top').value;
   if ($('weight').value !== 'count') q.weight = 'size';
-  if ($('palette').value !== 'accent') q.palette = 'github';
+  if ($('palette').value !== 'accent') q.palette = $('palette').value;
   if ($('nrepos').value !== '4' && q.modules.includes('repos')) q.nrepos = $('nrepos').value;
   if (profile.avatarOn) q.avatar = '1';
   const st = [...$('stats').querySelectorAll('input:checked')].map(i => i.value).join(',');
@@ -119,6 +124,7 @@ function collect() {
   if ($('theme').value !== 'dark') q.theme = $('theme').value;
   const base = themes[$('theme').value];
   for (const el of $('colors').querySelectorAll('input')) {
+    if ('grad' in el.dataset && !el.dataset.touched) continue;
     if (el.value.toLowerCase() !== base[el.dataset.c].toLowerCase()) q[el.dataset.c] = el.value.slice(1);
   }
   if (!$('labelsOn').checked) q.labels = '0';
@@ -166,7 +172,7 @@ document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click'
 }));
 
 // ---- form <- query (plantillas y restaurar sesión) ----
-const DEFAULTS = { user: '', layout: 'card', cols: '2', width: '', height: '', radius: '0', font: 'system', scale: '1', title: '', subtitle: '', exclude: '',
+const DEFAULTS = { user: '', layout: 'card', cols: '2', width: '', height: '', radius: '0', font: 'system', align: 'left', scale: '1', title: '', subtitle: '', exclude: '',
   mentions: '', top: '6', weight: 'count', palette: 'accent', nrepos: '4', theme: 'dark' };
 
 function setForm(q, keepUser = true) {
@@ -187,7 +193,7 @@ function setForm(q, keepUser = true) {
   mods = [...on.map(name => ({ name, on: true })),
           ...Object.keys(modules).filter(n => !on.includes(n)).map(name => ({ name, on: false }))];
   drawColors();
-  for (const el of $('colors').querySelectorAll('input')) if (v[el.dataset.c]) el.value = `#${v[el.dataset.c]}`;
+  for (const el of $('colors').querySelectorAll('input')) if (v[el.dataset.c]) { el.value = `#${v[el.dataset.c]}`; el.dataset.touched = '1'; }
   drawMods(); drawLayout();
 }
 

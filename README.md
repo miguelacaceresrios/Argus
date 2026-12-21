@@ -1,73 +1,140 @@
+<div align="center">
+
 # Argus
 
-Tarjetas SVG de stats de GitHub, modulares y sin dependencias (Node ≥ 18).
+**Tarjetas SVG para tu perfil de GitHub: modulares, sin dependencias y armadas a tu gusto.**
 
-## Dos modos
-
-| Modo | Consumo | Cómo |
-|---|---|---|
-| **Estático** (recomendado) | 0 servidor. 1 Action al día | `stats.config.json` → `out/*.svg`, commiteados por el workflow |
-| **Endpoint** | Función de 128 MB, cacheada 6 h en CDN | `/api/card?user=...` en Vercel |
-
-```md
 ![perfil](https://raw.githubusercontent.com/miguelacaceresrios/stats-st/master/out/perfil.svg)
-```
 
-## Parámetros
+</div>
+
+---
+
+## Qué es
+
+Argus lee tu perfil público de GitHub y genera una imagen SVG con tus números, lenguajes, repos destacados, línea de tiempo y menciones. Tú eliges qué secciones salen, cómo se acomodan, la fuente, el tamaño y los colores (desde un sobrio monocromo hasta arcoíris o un neón animado).
+
+- **Sin servidor:** una GitHub Action regenera los SVG una vez al día.
+- **Editor visual** con vista previa en vivo y Markdown listo para copiar.
+- **Plantillas** para empezar en un clic y guardar tus propias combinaciones.
+- **Cero dependencias**, Node ≥ 18.
+
+## Empezar en 3 pasos
+
+1. **Diseña tu tarjeta** en el editor:
+   ```sh
+   npm run editor        # abre http://localhost:5173/editor/
+   ```
+   Pulsa *Cargar desde GitHub* con tu usuario, elige un punto de partida y ajusta. Copia la línea **Config**.
+
+2. **Pégala en [`stats.config.json`](stats.config.json)**:
+   ```json
+   {
+     "user": "tu-usuario",
+     "outputs": [
+       { "file": "out/perfil.svg", "template": "profile-full", "theme": "aurora", "palette": "aurora" }
+     ]
+   }
+   ```
+   Haz push y lanza la Action: *Actions → stats → Run workflow*. Después se ejecuta sola cada día.
+
+3. **Muéstrala en tu perfil.** En el README de tu repo `tu-usuario/tu-usuario`:
+   ```md
+   ![perfil](https://raw.githubusercontent.com/tu-usuario/stats-st/master/out/perfil.svg)
+   ```
+
+## Secciones
+
+Se activan y ordenan con `modules=` (en el editor, con casillas; **◎** deja solo una).
+
+| Módulo | Muestra |
+|---|---|
+| `header` | Avatar (opcional), nombre y bio |
+| `stats` | Números: repos, estrellas, seguidores, años… |
+| `bars` | Lenguajes en barras |
+| `stack` | Lenguajes en una barra única con leyenda, estilo GitHub |
+| `donut` | Lenguajes en dona |
+| `chips` | Lenguajes como etiquetas |
+| `radar` | Lenguajes en radar (3 o más) |
+| `repos` | Tus repos con más estrellas |
+| `timeline` | Repos creados por año |
+| `mentions` | Empresa, web, 𝕏, ubicación y lo que tú añadas |
+
+**¿Solo lenguajes?** `modules=donut` o la plantilla `langs-only`. **¿Sin nombre?** `hide=name`.
+
+## Acomodo y estilo
+
+| Param | Valores | Default |
+|---|---|---|
+| `layout` | `card` vertical · `banner` en fila · `grid` rejilla | `card` |
+| `cols` | columnas del `grid`, 1–4 (el `header` ocupa toda la fila) | `2` |
+| `width` / `height` | px (300–1600 / 60–600) | 420 · 1000 banner · 840 grid |
+| `align` | `left` · `center` (títulos y cabecera) | `left` |
+| `font` | `system` · `inter` · `mono` · `serif` · `rounded` · `condensed` | `system` |
+| `scale` | tamaño de texto y espacios, 0.7–1.6 (el ancho no cambia) | `1` |
+| `radius` | esquinas redondeadas, 0–30 | `0` |
+| `hide` | `name,bio,rule,pct,border,auto` | — |
+| `labels` | `0` oculta los títulos de sección | visibles |
+| `avatar` | `1` muestra tu avatar | no |
+
+> Las fuentes son las del sistema de quien mira: GitHub muestra el SVG como imagen. Cada opción trae fuentes de respaldo para verse parecido en Windows, macOS y Linux.
+
+## Colores
+
+| Param | Valores | Default |
+|---|---|---|
+| `theme` | `dark` · `light` · `mono` · `paper` · `steel` · `rainbow` 🌈 · `aurora` ✦ (neón animado, colores que fluyen) | `dark` |
+| `palette` | colores de los lenguajes: `accent` · `github` (oficiales) · `rainbow` · `aurora` | `accent` |
+| `bg` `fg` `muted` `grid` `accent` | hex sin `#`, pisa el color del tema | del tema |
+
+## Datos
 
 | Param | Valores | Default |
 |---|---|---|
 | `user` | usuario de GitHub | requerido |
-| `layout` | `card` (vertical) · `banner` (en fila) · `grid` (rejilla) | `card` |
-| `cols` | columnas del `grid` (1–4); el `header` ocupa la fila entera | `2` |
-| `width` / `height` | px (300–1600 / 60–600) | 420 card · 1000 banner |
-| `modules` | `header`, `stats`, `bars`, `stack`, `donut`, `chips`, `radar`, `repos`, `timeline`, `mentions` (en orden) | `stats,radar` |
-| `hide` | `name,bio,rule,pct,border,auto` (`auto` = menciones sacadas del perfil) | — |
-| `avatar` | `1` muestra el avatar en el header | no |
-| `palette` | `accent` · `github` (colores oficiales de cada lenguaje) | `accent` |
-| `font` | `system` · `inter` · `mono` · `serif` · `rounded` · `condensed` (fuentes del sistema de quien mira) | `system` |
-| `scale` | tamaño del texto y espacios, 0.7–1.6 (el ancho no cambia) | `1` |
-| `radius` | esquinas redondeadas, 0–30 | `0` |
+| `stats` | `repos,stars,forks,followers,following,gists,langs,years` (en orden) | los 4 primeros |
+| `top` | lenguajes a mostrar, 1–12 | `6` |
+| `weight` | `count` (nº de repos) · `size` (KB) | `count` |
+| `exclude` | lenguajes a ignorar: `HTML,CSS` | — |
+| `forks` | `1` para contar forks | no |
 | `nrepos` | repos en `repos`, 1–10 | `4` |
-| `mentions` | textos extra: `@org,Godot,Open source` | — |
-| `title` / `subtitle` | texto del header | nombre y bio de GitHub |
-| `stats` | `repos,stars,forks,followers,following,gists,langs,years` | los 4 primeros |
-| `labels` | `0` oculta los títulos de sección | visibles |
-| `weight` | `count` (repos) · `size` (KB) | `count` |
-| `top` | 1–12 | `6` |
-| `exclude` | `HTML,CSS` | — |
-| `forks` | `1` para incluirlos | no |
-| `theme` | `dark` · `light` · `steel` | `dark` |
-| `bg` `fg` `muted` `grid` `accent` | hex sin `#` | del tema |
+| `mentions` | textos extra: `@org,Godot,Open source` (`hide=auto` quita los del perfil) | — |
+| `title` / `subtitle` | texto propio para la cabecera | nombre y bio |
 
 ## Plantillas
 
-Una plantilla es un preset de parámetros. Prioridad: defaults < plantilla < parámetros que pases.
+Una plantilla es un conjunto de parámetros. Prioridad: defaults < plantilla < lo que pases. Se encadenan con coma y la de la derecha manda.
 
 ```
-/api/card?user=miguelacaceresrios&template=banner-slim
-/api/card?user=miguelacaceresrios&template=banner-full,paper&title=Otro
+?user=tu-usuario&template=profile-full,aurora&align=center
 ```
 
-- **De fábrica** (`lib/templates.js`): `banner-full`, `banner-slim`, `banner-langs`, `card-classic`, `card-langs`, `profile-full`, `langs-only`, `langs-donut`, `langs-chips`, `stats-only`, `repos-top`, `mono`, `paper`.
-- **Tuyas** (`templates.json`): mismo formato, las usan el endpoint, el Action y el editor.
-- Se pueden encadenar con coma; las de la derecha pisan a las de la izquierda.
-- En `stats.config.json`: `{ "file": "out/x.svg", "template": "isometrical" }`.
+| Plantilla | Qué da |
+|---|---|
+| `profile-full` | Rejilla completa: cabecera con avatar, números, dona, repos, línea de tiempo, menciones |
+| `banner-full` · `banner-slim` · `banner-langs` | Formatos horizontales |
+| `langs-only` · `langs-donut` · `langs-chips` · `card-langs` | Solo lenguajes |
+| `stats-only` · `repos-top` · `card-classic` | Una sola idea por tarjeta |
+| `rainbow` · `aurora` · `mono` · `paper` | Solo colores, para combinar con las demás |
 
-## Editor visual
+Las tuyas van en [`templates.json`](templates.json) (las usan la Action, el endpoint y el editor) o se guardan en el navegador desde el editor.
+
+## Endpoint opcional (Vercel)
+
+Si prefieres URLs dinámicas en vez de la Action:
+
+```md
+![perfil](https://TU-PROYECTO.vercel.app/api/card?user=tu-usuario&template=profile-full)
+```
+
+Despliega en Vercel y define `GITHUB_TOKEN`. La respuesta se cachea 6 h en la CDN.
+
+## Desarrollo
 
 ```sh
-npm run editor   # http://localhost:5173/editor/
+npm run editor                         # editor visual
+GITHUB_TOKEN=... npm run generate      # genera out/*.svg en local
+npm run dev                            # endpoint con vercel dev
 ```
 
-Controles a la izquierda y preview en vivo con los mismos módulos de `lib/`. Abajo tienes la URL del endpoint y la entrada lista para pegar en `stats.config.json`. Arranca con datos demo; **Cargar desde GitHub** trae los reales (API pública, 60 req/h). La última configuración se guarda en el navegador.
-
-## Agregar un módulo
-
-Una función en `lib/svg.js` → `modules.nombre = (data, t) => ({ h, body })`. Si necesita datos nuevos, agrégalos en `lib/metrics.js` y en `data` dentro de `lib/build.js`.
-
-## Local
-
-```sh
-GITHUB_TOKEN=... node scripts/generate.js
-```
+**Agregar un módulo:** una función en [`lib/svg.js`](lib/svg.js) → `modules.nombre = (data, t, W, o) => ({ h, body })`. Si necesita datos nuevos, agrégalos en [`lib/metrics.js`](lib/metrics.js) y en `buildData` de [`lib/build.js`](lib/build.js). El editor la muestra sola.
