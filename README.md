@@ -19,29 +19,26 @@ Argus lee tu perfil público de GitHub y genera una imagen SVG con tus números,
 - **Plantillas** para empezar en un clic y guardar tus propias combinaciones.
 - **Cero dependencias**, Node ≥ 18.
 
-## Empezar en 3 pasos
+## Empezar
 
-1. **Diseña tu tarjeta** en el editor:
-   ```sh
-   npm run editor        # abre http://localhost:5173/editor/
-   ```
-   Pulsa *Cargar desde GitHub* con tu usuario, elige un punto de partida y ajusta. Copia la línea **Config**.
+**Una sola vez:**
 
-2. **Pégala en [`stats.config.json`](stats.config.json)**:
-   ```json
-   {
-     "user": "tu-usuario",
-     "outputs": [
-       { "file": "out/perfil.svg", "template": "profile-full", "theme": "aurora", "palette": "aurora" }
-     ]
-   }
-   ```
-   Haz push y lanza la Action: *Actions → stats → Run workflow*. Después se ejecuta sola cada día.
-
-3. **Muéstrala en tu perfil.** En el README de tu repo `tu-usuario/tu-usuario`:
+1. Crea un [token fine-grained](https://github.com/settings/personal-access-tokens/new) solo para este repo, con permiso **Contents: read & write**.
+2. En el README de tu perfil (`tu-usuario/tu-usuario`) pega:
    ```md
    ![perfil](https://raw.githubusercontent.com/tu-usuario/stats-st/master/out/perfil.svg)
    ```
+
+**Cada vez que quieras cambiar tu tarjeta:**
+
+```sh
+npm run editor        # http://localhost:5173/editor/
+```
+
+Diseña, pulsa **Publicar** y listo. El editor guarda tu diseño en [`stats.config.json`](stats.config.json), eso dispara la Action, y en ~1 minuto tu perfil muestra la tarjeta nueva. Después se refresca sola cada día.
+
+> El token solo se envía a `api.github.com`. Con *Recordar* queda guardado en tu navegador; sin marcarlo, se olvida al cerrar.
+> ¿Prefieres a mano? Copia la línea **Config** del editor en `stats.config.json` y haz push: la Action corre igual.
 
 ## Secciones
 

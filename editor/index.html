@@ -50,6 +50,15 @@
     <p id="status"></p>
   </fieldset>
 
+  <fieldset><legend>Publicar</legend>
+    <label>Repo <input id="pubRepo" placeholder="usuario/stats-st"></label>
+    <label>Archivo <input id="pubFile" value="out/perfil.svg"></label>
+    <label>Token <input id="pubToken" type="password" placeholder="github_pat_…" autocomplete="off"></label>
+    <label>Recordar <input id="pubRemember" type="checkbox"></label>
+    <p class="hint">Token <i>fine-grained</i> solo para ese repo, permiso <b>Contents: read &amp; write</b>.
+      <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--acc)">Crear token</a></p>
+  </fieldset>
+
   <fieldset><legend>Empezar rápido</legend>
     <p class="hint">Mantienen tu tema y colores.</p>
     <div class="presets" id="presets"></div>
@@ -109,6 +118,7 @@
 <main>
   <section id="stage"></section>
   <section id="out">
+    <div><span>Perfil</span><p id="pubStatus" class="hint" style="margin:0">Publica y la Action regenera tu tarjeta en ~1 min.</p><button id="publish" style="border-color:var(--acc)">Publicar</button></div>
     <div><span>Markdown</span><code id="md"></code><button data-copy="md">Copiar</button></div>
     <div><span>URL</span><code id="url"></code><button data-copy="url">Copiar</button></div>
     <div><span>Config</span><code id="json"></code><button data-copy="json">Copiar</button></div>

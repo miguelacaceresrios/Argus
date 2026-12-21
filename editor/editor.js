@@ -256,3 +256,41 @@ restore();
 document.querySelector('aside').addEventListener('input', update);
 document.querySelector('aside').addEventListener('change', update);
 update();
+
+// ---- publicar: escribe la config en stats.config.json del repo; el push dispara la Action ----
+// El token solo viaja a api.github.com. "Recordar" lo guarda en este navegador (localStorage).
+const b64 = { enc: t => btoa(String.fromCharCode(...new TextEncoder().encode(t))),
+              dec: b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, '')), c => c.charCodeAt(0))) };
+$('pubRepo').value = localStorage.getItem('argus:repo') || `${$('user').value.trim()}/stats-st`;
+$('pubToken').value = localStorage.getItem('argus:token') || '';
+$('pubRemember').checked = !!localStorage.getItem('argus:token');
+
+$('publish').addEventListener('click', async () => {
+  const repo = $('pubRepo').value.trim(), token = $('pubToken').value.trim(), file = $('pubFile').value.trim() || 'out/perfil.svg';
+  const say = (m, err) => { $('pubStatus').textContent = m; $('pubStatus').style.color = err ? 'var(--acc)' : ''; };
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return say('Repo inválido: usa usuario/repo', true);
+  if (!token) return say('Falta el token (ver bloque Publicar a la izquierda)', true);
+  if (!/^out\/[\w.-]+\.svg$/.test(file)) return say('El archivo debe ser out/nombre.svg', true);
+  localStorage.setItem('argus:repo', repo);
+  if ($('pubRemember').checked) localStorage.setItem('argus:token', token); else localStorage.removeItem('argus:token');
+
+  const api = (path, init = {}) => fetch(`https://api.github.com/repos/${repo}/contents/${path}`, {
+    ...init, headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', ...init.headers } });
+  try {
+    say('Leyendo stats.config.json…');
+    const r = await api('stats.config.json');
+    if (!r.ok) throw new Error(r.status === 404 ? 'No encuentro stats.config.json en ese repo' : `GitHub ${r.status}: revisa token y permisos`);
+    const cur = await r.json(), cfg = JSON.parse(b64.dec(cur.content));
+    const { user, ...entry } = collect();
+    const out = { file, ...(user && user !== cfg.user ? { user } : {}), ...entry };
+    cfg.outputs = Array.isArray(cfg.outputs) ? cfg.outputs : [];
+    const i = cfg.outputs.findIndex(o => o.file === file);
+    if (i >= 0) cfg.outputs[i] = out; else cfg.outputs.unshift(out);
+
+    say('Publicando…');
+    const w = await api('stats.config.json', { method: 'PUT', body: JSON.stringify({
+      message: `editor: actualizar ${file}`, sha: cur.sha, content: b64.enc(JSON.stringify(cfg, null, 2) + '\n') }) });
+    if (!w.ok) throw new Error(`GitHub ${w.status} al guardar: ¿el token tiene Contents: write?`);
+    say(`✓ Publicado. La Action está generando ${file}; tu perfil se actualiza en ~1 min.`);
+  } catch (e) { say(e.message, true); }
+});

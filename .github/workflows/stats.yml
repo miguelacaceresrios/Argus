@@ -2,6 +2,12 @@ name: stats
 on:
   schedule: [{ cron: '17 6 * * *' }]
   workflow_dispatch:
+  # al publicar desde el editor (o cambiar plantillas/código) se regenera sola.
+  # El commit de la Action solo toca out/, así que no se dispara a sí misma.
+  push:
+    branches: [master]
+    paths: ['stats.config.json', 'templates.json', 'lib/**', 'scripts/**']
+concurrency: { group: stats, cancel-in-progress: true }
 permissions:
   contents: write
 jobs:
@@ -18,4 +24,5 @@ jobs:
           git config user.email "${{ github.repository_owner }}@users.noreply.github.com"
           git add out
           git diff --cached --quiet || git commit -m "stats: actualizar SVG"
+          git pull --rebase
           git push
