@@ -139,3 +139,4 @@ npm run dev                            # endpoint con vercel dev
 ```
 
 **Agregar un módulo:** una función en [`lib/svg.js`](lib/svg.js) → `modules.nombre = (data, t, W, o) => ({ h, body })`. Si necesita datos nuevos, agrégalos en [`lib/metrics.js`](lib/metrics.js) y en `buildData` de [`lib/build.js`](lib/build.js). El editor la muestra sola.
+
